@@ -283,7 +283,6 @@
 
   ['meta','guardado','meses','renda'].forEach(id => $(id).addEventListener('input', () => { metas(); mes(); }));
   $('addGasto').addEventListener('click', () => gastoRow());
-  load(); metas(); mes();
   const PRAZOS = [6, 12, 24, 36];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -416,6 +415,7 @@
     if(!sel.length){ $('ideias').innerHTML = 'Marque pelo menos uma habilidade.'; return; }
     $('ideias').innerHTML = sel.map(sk => `<p style="margin:8px 0"><b>${sk.ideas.join(', ')}</b><br>${sk.conferir}</p>`).join('');
   }
+  load(); metas(); mes();
   buildSkills();
 
 </script>
