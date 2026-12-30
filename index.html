@@ -160,12 +160,13 @@
   <p><b>Como cancelar ou pedir reembolso:</b> o cancelamento e o reembolso são feitos pela própria Kiwify, em "Meus pedidos", no painel de compras. Dentro do prazo de 7 dias, o pedido não precisa de justificativa. Depois que o estorno é feito, o acesso é removido automaticamente.</p>
   <p>Se tiver dúvida sobre a compra, escreva para <a href="mailto:aninha.aguiarinvest@gmail.com">aninha.aguiarinvest@gmail.com</a>.</p>
   <p><b>Acesso:</b> o acesso é de 6 meses, sem renovação automática.</p>
-  <p><a class="btn" href="[LINK_DO_CHECKOUT]" style="display:inline-block;text-decoration:none">Comprar acesso</a></p>
-  <p><b>Downloads</b></p>
-  <p><a class="btn" href="planejamento_imprimivel.pdf" download style="display:block;text-decoration:none;margin:8px 0;text-align:center">1. Modelo em branco (PDF) para preencher à mão</a>
-  <button class="btn" id="dlPdf" type="button" style="display:block;width:100%;margin:8px 0">2. Meu resumo preenchido (PDF)</button>
-  <button class="btn" id="dlXlsx" type="button" style="display:block;width:100%;margin:8px 0">3. Meu resumo em planilha (Excel)</button></p>
-  <p class="note">O item 2 usa os números que você digitou nesta página. O item 1 é uma folha vazia para imprimir. O item 3 abre no Excel.</p>
+  <p><b>Seu resumo (com os números que você digitou)</b></p>
+  <button class="btn" id="dlPdf" type="button" style="display:block;width:100%;margin:8px 0">Baixar meu resumo em PDF</button>
+  <button class="btn" id="dlXlsx" type="button" style="display:block;width:100%;margin:8px 0">Baixar meu resumo em Excel</button>
+  <p><b>Modelos em branco (para preencher)</b></p>
+  <a class="btn" href="Calculadora_Mente_Estrategica.xlsx" download style="display:block;text-decoration:none;margin:8px 0;text-align:center">Baixar modelo em branco (Excel)</a>
+  <a class="btn" href="planejamento_imprimivel.pdf" download style="display:block;text-decoration:none;margin:8px 0;text-align:center">Baixar modelo em branco (PDF para imprimir)</a>
+  <p class="note">O resumo sai com os números desta página. Os modelos são folhas vazias.</p>
   <p class="note">Preço e condições são definidos na plataforma de compra e exibidos antes do pagamento. O PDF é de uso pessoal e não substitui a orientação de um profissional.</p>
 </section>
 
@@ -387,7 +388,9 @@
     }
     linha(' ');
     linha('Conta simples, sem juros. Conteúdo informativo, não é recomendação de investimento. Uso pessoal.', 9);
-    doc.save('Meu_resumo_Mente_Estrategica.pdf');
+    // No iPhone, abre o PDF numa nova aba (depois é só tocar em compartilhar > Salvar em Arquivos).
+    const abriu = window.open(doc.output('bloburl'), '_blank');
+    if(!abriu) doc.save('Meu_resumo_Mente_Estrategica.pdf');
   }
 
   $('dlXlsx').addEventListener('click', baixarExcel);
