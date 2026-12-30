@@ -100,6 +100,8 @@
   <input id="meses" type="number" inputmode="numeric" value="12">
   <div class="res"><span>Você precisa guardar por mês</span><b id="mensal">R$ 0,00</b><span id="falta"></span></div>
   <div class="chart" id="chartMeta"></div>
+  <h3>Quanto guardar em cada prazo</h3>
+  <div id="prazos"></div>
   <p class="note">Conta simples, sem juros. Se o dinheiro render, o valor mensal cai um pouco.</p>
 </section>
 
@@ -112,6 +114,7 @@
   <button class="btn" id="addGasto">+ Adicionar gasto</button>
   <div class="res"><span>Total de gastos</span><b id="totalG">R$ 0,00</b><span id="sobra"></span></div>
   <div class="chart" id="chartMes"></div>
+  <div id="maiores"></div>
   <p class="note">Tudo fica salvo só neste aparelho. Ao limpar o histórico do navegador, os dados somem.</p>
 </section>
 
@@ -158,8 +161,9 @@
   <p>Se tiver dúvida sobre a compra, escreva para <a href="mailto:aninha.aguiarinvest@gmail.com">aninha.aguiarinvest@gmail.com</a>.</p>
   <p><b>Acesso:</b> o acesso é de 6 meses, sem renovação automática.</p>
   <p><a class="btn" href="[LINK_DO_CHECKOUT]" style="display:inline-block;text-decoration:none">Comprar acesso</a></p>
-  <p><a class="xlsx" href="Calculadora_Mente_Estrategica.xlsx" download>Baixar planilha em Excel</a>
-  <a href="planejamento_imprimivel.pdf" download style="display:inline-block;text-decoration:none;border:1px solid #c9d1de;border-radius:10px;padding:8px 12px;color:#0b1a2e">Baixar planejamento em PDF (para imprimir)</a></p>
+  <p><button class="btn" id="dlXlsx" type="button">Baixar meu resumo em Excel</button>
+  <button class="btn" id="dlPdf" type="button">Baixar meu resumo em PDF</button></p>
+  <p class="note">Os arquivos são gerados com os números que você digitou nesta página. O Excel abre arquivos CSV direto.</p>
   <p class="note">Preço e condições são definidos na plataforma de compra e exibidos antes do pagamento. O PDF é de uso pessoal e não substitui a orientação de um profissional.</p>
 </section>
 
@@ -194,6 +198,7 @@
 </main>
 <footer>Calculadora da Mente Estratégica · conteúdo informativo · última revisão: dezembro de 2026</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script>
   const $ = id => document.getElementById(id);
   const brl = v => 'R$ ' + (isFinite(v) ? v : 0).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -224,6 +229,7 @@
       {n:'Já guardado', v:guard, c:'#1b7f3b'},
       {n:'Falta', v:falta, c:'#b8860b'}
     ]);
+    prazos();
     save();
   }
 
@@ -250,6 +256,7 @@
       {n:'Gastos', v:total, c:'#c0392b'},
       {n:'Sobra', v:Math.abs(sobra), c: sobra>=0 ? '#1b7f3b' : '#b3261e'}
     ]);
+    maiores();
     save();
   }
 
@@ -274,6 +281,116 @@
   ['meta','guardado','meses','renda'].forEach(id => $(id).addEventListener('input', () => { metas(); mes(); }));
   $('addGasto').addEventListener('click', () => gastoRow());
   load(); metas(); mes();
+  const PRAZOS = [6, 12, 24, 36];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  function prazos(){
+    const falta = Math.max(0, num('meta') - num('guardado'));
+    const linhas = PRAZOS.map(m => `<tr><td style="padding:6px 0;border-bottom:1px solid #e3e8f0">${m} meses</td><td style="padding:6px 0;border-bottom:1px solid #e3e8f0;text-align:right"><b>${brl(falta/m)}</b> por mês</td></tr>`).join('');
+    $('prazos').innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:15px">${linhas}</table>`;
+  }
+
+  function gastosLista(){
+    return [...document.querySelectorAll('#gastos .row')]
+      .map(r => ({n: r.children[0].value.trim() || 'Sem nome', v: parseFloat(r.children[1].value) || 0}))
+      .filter(g => g.v > 0)
+      .sort((a, b) => b.v - a.v);
+  }
+
+  function maiores(){
+    const renda = num('renda');
+    const lista = gastosLista().slice(0, 3);
+    $('maiores').innerHTML = lista.length
+      ? '<h3>Maiores gastos</h3><p class="note">Se precisar cortar, comece por estes. Você decide o que cortar.</p>' +
+        lista.map(g => `<p style="margin:6px 0"><b>${esc(g.n)}</b>: ${brl(g.v)}${renda > 0 ? ` (${(g.v / renda * 100).toFixed(0)}% da renda)` : ''}</p>`).join('')
+      : '';
+  }
+
+  function relatorio(){
+    const renda = num('renda'), meta = num('meta'), guard = num('guardado'), meses = num('meses');
+    const falta = Math.max(0, meta - guard);
+    const gastos = gastosLista();
+    const total = gastos.reduce((s, g) => s + g.v, 0);
+    return {renda, meta, guard, meses, falta, mensal: meses > 0 ? falta / meses : 0, gastos, total, sobra: renda - total};
+  }
+
+  function baixar(blob, nome){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nome;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function baixarExcel(){
+    const r = relatorio();
+    const n = v => v.toFixed(2).replace('.', ',');
+    const linhas = [
+      ['Calculadora da Mente Estratégica'],
+      [],
+      ['Renda do mês (R$)', n(r.renda)],
+      [],
+      ['Gasto', 'Valor (R$)', '% da renda'],
+      ...r.gastos.map(g => [g.n, n(g.v), r.renda > 0 ? n(g.v / r.renda * 100) + '%' : '']),
+      ['Total de gastos (R$)', n(r.total)],
+      ['Sobra do mês (R$)', n(r.sobra)],
+      [],
+      ['Meta (R$)', n(r.meta)],
+      ['Já guardado (R$)', n(r.guard)],
+      ['Falta guardar (R$)', n(r.falta)],
+      [],
+      ['Prazo (meses)', 'Guardar por mês (R$)'],
+      ...PRAZOS.map(m => [m, n(r.falta / m)])
+    ];
+    const csv = '\uFEFF' + linhas.map(l => l.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    baixar(new Blob([csv], {type: 'text/csv;charset=utf-8'}), 'Meu_resumo_Mente_Estrategica.csv');
+  }
+
+  function baixarPdf(){
+    if(!window.jspdf){ alert('Não consegui carregar o gerador de PDF. Verifique a internet e tente de novo.'); return; }
+    const r = relatorio();
+    const doc = new window.jspdf.jsPDF();
+    let y = 20;
+    const linha = (t, size = 11, bold = false) => {
+      doc.setFont('helvetica', bold ? 'bold' : 'normal');
+      doc.setFontSize(size);
+      const partes = doc.splitTextToSize(t, 170);
+      doc.text(partes, 20, y);
+      y += partes.length * (size * 0.45) + 3;
+      if(y > 275){ doc.addPage(); y = 20; }
+    };
+    linha('Calculadora da Mente Estratégica', 18, true);
+    linha('Resumo do seu planejamento', 12);
+    linha(' ');
+    linha('Orçamento do mês', 14, true);
+    linha('Renda do mês: ' + brl(r.renda));
+    r.gastos.forEach(g => linha(g.n + ': ' + brl(g.v) + (r.renda > 0 ? ' (' + (g.v / r.renda * 100).toFixed(0) + '% da renda)' : '')));
+    linha('Total de gastos: ' + brl(r.total), 11, true);
+    linha('Sobra do mês: ' + brl(r.sobra), 11, true);
+    linha(' ');
+    linha('Meta', 14, true);
+    linha('Valor da meta: ' + brl(r.meta));
+    linha('Já guardado: ' + brl(r.guard));
+    linha('Falta guardar: ' + brl(r.falta));
+    linha(' ');
+    linha('Quanto guardar por mês em cada prazo', 14, true);
+    PRAZOS.forEach(m => linha(m + ' meses: ' + brl(r.falta / m) + ' por mês'));
+    const top = r.gastos.slice(0, 3);
+    if(top.length){
+      linha(' ');
+      linha('Maiores gastos (se precisar cortar, comece por estes)', 14, true);
+      top.forEach(g => linha(g.n + ': ' + brl(g.v)));
+    }
+    linha(' ');
+    linha('Conta simples, sem juros. Conteúdo informativo, não é recomendação de investimento. Uso pessoal.', 9);
+    doc.save('Meu_resumo_Mente_Estrategica.pdf');
+  }
+
+  $('dlXlsx').addEventListener('click', baixarExcel);
+  $('dlPdf').addEventListener('click', baixarPdf);
+
   const SKILLS = [
     {k:'culinaria', n:'Sei cozinhar ou fazer doces', ideas:['Doces caseiros','Biscoitos e pães caseiros','Encomendas de confeitaria'], conferir:'Doces, pães e encomendas dependem de MEI e da licença sanitária da sua cidade.'},
     {k:'salgados', n:'Sei fazer salgados e lanches', ideas:['Salgados e comida de rua'], conferir:'Venda na rua pode exigir permissão da prefeitura, além da licença sanitária.'},
