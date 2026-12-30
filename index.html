@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora da Mente Estratégica</title>
+<style>
+  :root{--navy:#0b1a2e;--gold:#f5c542;--ink:#1d2736;--mute:#6b7685;--card:#ffffff;--bg:#f3f5f9;--line:#e3e7ee}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  .hero{background:radial-gradient(circle at 80% 0%,#1d3a62 0%,var(--navy) 55%,#060f1c 100%);color:#fff;padding:44px 22px 40px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-60px;bottom:-60px;width:220px;height:220px;border:2px solid var(--gold);border-radius:50%;opacity:.35}
+  .hero-in{max-width:720px;margin:0 auto;position:relative;z-index:1}
+  .hero h1{font-size:34px;line-height:1.1;margin:8px 0 12px}
+  .hero p{color:#c9d3e3;font-size:16px;margin:0 0 16px;max-width:520px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .chips span{background:rgba(245,197,66,.14);border:1px solid rgba(245,197,66,.4);color:var(--gold);padding:5px 10px;border-radius:999px;font-size:12px}
+  .cta{display:inline-block;background:var(--gold);color:var(--navy);font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:12px}
+  .chart{margin-top:12px}
+  .chart svg{width:100%;height:auto;display:block}
+  .bar-bg{fill:#eef1f6}
+  .xlsx{display:inline-block;margin:6px 6px 0 0;text-decoration:none;border:1px solid #c9d1de;border-radius:10px;padding:8px 12px;color:#0b1a2e;font-size:14px}
+  header.hero small{color:var(--gold);letter-spacing:.12em;font-weight:bold;font-size:12px}
+  nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px 10px;z-index:5}
+  nav a{padding:8px 12px;border-radius:999px;color:var(--navy);text-decoration:none;font-size:14px;white-space:nowrap}
+  nav a:focus,nav a:hover{background:var(--navy);color:#fff;outline:none}
+  main{max-width:720px;margin:0 auto;padding:16px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+  h2{margin:0 0 10px;color:var(--navy);font-size:19px}
+  h3{margin:16px 0 6px;color:var(--navy);font-size:16px}
+  label{display:block;font-size:14px;margin:10px 0 4px;color:var(--mute)}
+  input{width:100%;padding:11px;border:1px solid #c9d1de;border-radius:10px;font-size:16px;background:#fffbea}
+  input:focus{outline:2px solid var(--gold)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .res{background:var(--navy);color:#fff;border-radius:12px;padding:14px;margin-top:14px}
+  .res b{color:var(--gold);font-size:22px;display:block}
+  .res span{font-size:13px;color:#c9d3e3}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+  td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  td.v{text-align:right;white-space:nowrap}
+  .btn{margin-top:10px;background:none;border:1px solid #c9d1de;border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer;color:var(--navy)}
+  .ok{color:#1b7f3b}.bad{color:#b3261e}
+  .note{font-size:13px;color:var(--mute)}
+  .aviso{background:#fff7d6;border-left:4px solid var(--gold);padding:10px 12px;border-radius:8px;font-size:14px}
+  footer{text-align:center;color:var(--mute);font-size:12px;padding:20px}
+
+  /* ---- refinamento visual ---- */
+  body{font-family:"Helvetica Neue",Arial,sans-serif;background:#eef1f6;-webkit-font-smoothing:antialiased}
+  section{border:none;border-radius:18px;box-shadow:0 1px 2px rgba(11,26,46,.06),0 8px 24px rgba(11,26,46,.06);padding:24px;margin:18px 0}
+  h2{font-size:21px;letter-spacing:-.01em;margin-bottom:14px}
+  h2::before{content:"";display:block;width:36px;height:3px;background:var(--gold);border-radius:3px;margin-bottom:10px}
+  input{border-radius:12px;border:1px solid #d5dbe6;padding:13px;transition:border-color .15s,box-shadow .15s}
+  input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,197,66,.25)}
+  .res{border-radius:16px;padding:18px;box-shadow:0 10px 26px rgba(11,26,46,.22)}
+  .res b{font-size:26px;letter-spacing:-.01em}
+  .hero{padding:56px 22px 52px}
+  .hero h1{font-size:40px;letter-spacing:-.02em}
+  .cta{box-shadow:0 8px 20px rgba(245,197,66,.35);transition:transform .15s}
+  .cta:hover{transform:translateY(-1px)}
+  nav{box-shadow:0 2px 12px rgba(11,26,46,.06)}
+  nav a{font-weight:600}
+  table{border-radius:12px;overflow:hidden}
+  th{background:#f5f7fb;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+  td,th{padding:11px 10px}
+  .aviso{border-radius:14px}
+  footer{padding:28px 20px}
+  .btn,.xlsx{border-radius:12px;font-weight:600}
+  @media (max-width:520px){.row{grid-template-columns:1fr}.hero h1{font-size:32px}section{padding:20px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <small>MENTE ESTRATÉGICA</small>
+    <h1>Calculadora da<br>Mente Estratégica</h1>
+    <p>Veja para onde vai o seu dinheiro, quanto dá para guardar por mês e onde deixar esse valor.</p>
+    <div class="chips"><span>Meta em 1 conta</span><span>Gastos do mês</span><span>Gráficos</span><span>PDF e Excel</span></div>
+    <a class="cta" href="#metas">Começar agora</a>
+  </div>
+</header>
+<nav>
+  <a href="#metas">Metas</a>
+  <a href="#mes">Mês</a>
+  <a href="#guardar">Onde guardar</a>
+  <a href="#cortar">Economizar</a>
+  <a href="#como-usar">Como usar</a>
+  <a href="#acesso">Acesso</a>
+  <a href="#habilidades">Habilidades</a>
+  <a href="#avisos">Avisos</a>
+</nav>
+<main>
+
+<section id="metas">
+  <h2>1. Quanto guardar por mês</h2>
+  <div class="row">
+    <div><label for="meta">Valor da meta (R$)</label><input id="meta" type="number" inputmode="decimal" value="15000"></div>
+    <div><label for="guardado">Já guardado (R$)</label><input id="guardado" type="number" inputmode="decimal" value="0"></div>
+  </div>
+  <label for="meses">Meses até o prazo</label>
+  <input id="meses" type="number" inputmode="numeric" value="12">
+  <div class="res"><span>Você precisa guardar por mês</span><b id="mensal">R$ 0,00</b><span id="falta"></span></div>
+  <div class="chart" id="chartMeta"></div>
+  <p class="note">Conta simples, sem juros. Se o dinheiro render, o valor mensal cai um pouco.</p>
+</section>
+
+<section id="mes">
+  <h2>2. Orçamento do mês</h2>
+  <label for="renda">Renda do mês (R$)</label>
+  <input id="renda" type="number" inputmode="decimal" value="0">
+  <h3>Gastos</h3>
+  <div id="gastos"></div>
+  <button class="btn" id="addGasto">+ Adicionar gasto</button>
+  <div class="res"><span>Total de gastos</span><b id="totalG">R$ 0,00</b><span id="sobra"></span></div>
+  <div class="chart" id="chartMes"></div>
+  <p class="note">Tudo fica salvo só neste aparelho. Ao limpar o histórico do navegador, os dados somem.</p>
+</section>
+
+<section id="guardar">
+  <h2>3. Onde guardar o dinheiro</h2>
+  <p>Antes de escolher, veja três pontos: <b>liquidez</b> (em quanto tempo o dinheiro volta), <b>garantia</b> e <b>impostos</b>.</p>
+  <h3>Reserva de emergência</h3>
+  <p>Sua reserva precisa estar disponível quando você precisar, sem risco de perda. Os exemplos a seguir são só opções para pesquisar.</p>
+  <table>
+    <tr><th>Opção</th><th>Liquidez</th><th>Garantia</th></tr>
+    <tr><td>Poupança</td><td>Imediata, mas o saque tem regras pelo aniversário da conta</td><td>FGC, até R$ 250 mil por CPF por instituição</td></tr>
+    <tr><td>CDB com liquidez diária</td><td>Diária, conforme o contrato</td><td>FGC, até o mesmo limite</td></tr>
+    <tr><td>Tesouro Selic</td><td>Diária, dias úteis</td><td>Título público federal (não tem FGC)</td></tr>
+  </table>
+  <p class="note">Fontes: gov.br/investidor (poupança), FGC (material de dezembro de 2025) e Tesouro Direto (B3). Confira as condições do banco ou da corretora antes de aplicar.</p>
+
+  <h3>Como funciona o FGC</h3>
+  <p>O FGC devolve até <b>R$ 250 mil por CPF ou CNPJ e por instituição financeira</b>, somando poupança, CDB, LCI e LCA. Há ainda um teto de <b>R$ 1 milhão a cada quatro anos</b> para o conjunto de garantias pagas a um mesmo investidor. Os rendimentos entram no cálculo do limite.</p>
+
+  <h3>Tesouro Selic</h3>
+  <p>Você empresta dinheiro ao governo e recebe a variação da taxa Selic. Consulte a taxa atual no site do Banco Central, porque ela muda com as decisões do Copom.</p>
+  <p class="note">Impostos: o IR do Tesouro segue a tabela regressiva, que cai conforme o prazo. Até 180 dias, a alíquota é de 22,5%. A poupança é isenta de IR para pessoas físicas.</p>
+
+  <h3>O que não fazer</h3>
+  <ul>
+    <li>Não guardar a reserva em produto que você não consegue sacar rápido.</li>
+    <li>Não deixar acima de R$ 250 mil no mesmo banco sem saber que o excedente não tem garantia do FGC.</li>
+    <li>Desconfiar de promessas de lucro garantido acima do mercado.</li>
+  </ul>
+</section>
+
+<section id="cortar">
+  <h2>4. Onde economizar e onde não cortar</h2>
+  <p><b>Costuma valer cortar:</b> assinaturas que você não usa, compras por impulso, parcelamentos de itens que perdem valor rápido, e taxas bancárias evitáveis.</p>
+  <p><b>Costuma não valer cortar:</b> saúde, segurança, dívidas com juros altos (quitar costuma render mais do que guardar) e a reserva de emergência.</p>
+  <p class="note">Orientação geral, não uma regra para todos. Ajuste ao seu caso.</p>
+</section>
+
+<section id="acesso">
+  <h2>Acesso e compra</h2>
+  <p>Acesso válido por <b>6 meses</b> a partir da compra.</p>
+  <p><b>Desistência e devolução:</b> o prazo legal para desistir de compra feita fora da loja é de 7 dias, com devolução integral (art. 49 do Código de Defesa do Consumidor). Você pode pedir o reembolso diretamente na plataforma de pagamento dentro desse prazo, ou escrever para o suporte abaixo.</p>
+  <p><b>Como cancelar ou pedir reembolso:</b> o cancelamento e o reembolso são feitos pela própria Kiwify, em "Meus pedidos", no painel de compras. Dentro do prazo de 7 dias, o pedido não precisa de justificativa. Depois que o estorno é feito, o acesso é removido automaticamente.</p>
+  <p>Se tiver dúvida sobre a compra, escreva para <a href="mailto:aninha.aguiarinvest@gmail.com">aninha.aguiarinvest@gmail.com</a>.</p>
+  <p><b>Acesso:</b> o acesso é de 6 meses, sem renovação automática.</p>
+  <p><a class="btn" href="[LINK_DO_CHECKOUT]" style="display:inline-block;text-decoration:none">Comprar acesso</a></p>
+  <p><a class="xlsx" href="Calculadora_Mente_Estrategica.xlsx" download>Baixar planilha em Excel</a>
+  <a href="planejamento_imprimivel.pdf" download style="display:inline-block;text-decoration:none;border:1px solid #c9d1de;border-radius:10px;padding:8px 12px;color:#0b1a2e">Baixar planejamento em PDF (para imprimir)</a></p>
+  <p class="note">Preço e condições são definidos na plataforma de compra e exibidos antes do pagamento. O PDF é de uso pessoal e não substitui a orientação de um profissional.</p>
+</section>
+
+<section id="como-usar">
+  <h2>Como usar a calculadora</h2>
+  <p>A calculadora ajuda a organizar o mês em quatro partes:</p>
+  <ol>
+    <li><b>Renda:</b> o dinheiro que entra no mês.</li>
+    <li><b>Gastos:</b> cada despesa com valor. Você pode adicionar quantas linhas quiser.</li>
+    <li><b>Sobra:</b> renda menos gastos. Se a sobra for negativa, o mês terminou no vermelho.</li>
+    <li><b>Meta:</b> o valor que você quer guardar, quanto já tem e em quantos meses. A calculadora mostra quanto guardar por mês.</li>
+  </ol>
+  <p>Os dados ficam salvos só neste aparelho. Para outro celular ou computador, preencha de novo ou use o PDF impresso.</p>
+  <p class="note">A calculadora faz contas simples e não considera juros nem variações de renda. Ela ajuda a enxergar o mês, mas não substitui um planejamento com um profissional.</p>
+</section>
+
+<section id="habilidades">
+  <h2>Calculadora de habilidades</h2>
+  <p>Marque o que você sabe fazer. A calculadora mostra quais ideias do guia combinam com o que você marcou e o que conferir antes de começar.</p>
+  <div id="skills"></div>
+  <div class="res" style="background:#fff;color:#0b1a2e;border:1px solid #e3e7ee"><b style="color:#0b1a2e;font-size:16px">Ideias que combinam</b><div id="ideias" class="note" style="color:#1d2736;font-size:14px"></div></div>
+  <p class="note">É um guia de orientação, não uma previsão de renda. Nenhuma habilidade garante ganho.</p>
+</section>
+
+<section id="avisos">
+  <h2>Avisos</h2>
+  <div class="aviso">
+    Este conteúdo é informativo e não é recomendação individual de investimento. Antes de aplicar, confira as condições da instituição e, se precisar de orientação personalizada, consulte um profissional habilitado.
+  </div>
+</section>
+
+</main>
+<footer>Calculadora da Mente Estratégica · conteúdo informativo · última revisão: dezembro de 2026</footer>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const brl = v => 'R$ ' + (isFinite(v) ? v : 0).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const num = id => parseFloat($(id).value) || 0;
+
+  function svgBars(items){
+    const max = Math.max(1, ...items.map(i => Math.abs(i.v)));
+    const h = 40, gap = 16, w = 560, lab = 170;
+    let out = `<svg viewBox="0 0 ${w} ${items.length*(h+gap)}" role="img" aria-label="Gráfico">`;
+    items.forEach((it,i) => {
+      const y = i*(h+gap), bw = (w-lab-200)*Math.abs(it.v)/max;
+      out += `<text x="0" y="${y+26}" font-size="24" fill="#1d2736">${it.n}</text>`;
+      out += `<rect class="bar-bg" x="${lab}" y="${y+4}" width="${w-lab-200}" height="${h-8}" rx="8"/>`;
+      out += `<rect x="${lab}" y="${y+4}" width="${bw}" height="${h-8}" rx="8" fill="${it.c}"/>`;
+      out += `<text x="${w}" y="${y+26}" font-size="24" text-anchor="end" fill="#1d2736">${brl(it.v)}</text>`;
+    });
+    return out + '</svg>';
+  }
+
+  function metas(){
+    const falta = Math.max(0, num('meta') - num('guardado'));
+    const m = num('meses');
+    const mensal = m > 0 ? falta / m : 0;
+    $('mensal').textContent = brl(mensal);
+    $('falta').textContent = m > 0 ? `Faltam ${brl(falta)} em ${m} meses.` : 'Informe o número de meses.';
+    const meta = num('meta'), guard = num('guardado');
+    $('chartMeta').innerHTML = svgBars([
+      {n:'Já guardado', v:guard, c:'#1b7f3b'},
+      {n:'Falta', v:falta, c:'#b8860b'}
+    ]);
+    save();
+  }
+
+  function gastoRow(nome='', valor=''){
+    const d = document.createElement('div');
+    d.className = 'row'; d.style.marginTop = '8px';
+    d.innerHTML = `<input placeholder="Ex.: aluguel" value="${nome}" aria-label="Nome do gasto">
+                   <input type="number" inputmode="decimal" placeholder="Valor (R$)" value="${valor}" aria-label="Valor do gasto">`;
+    d.querySelectorAll('input').forEach(i => i.addEventListener('input', mes));
+    $('gastos').appendChild(d);
+  }
+
+  function mes(){
+    let total = 0;
+    document.querySelectorAll('#gastos .row').forEach(r => {
+      total += parseFloat(r.children[1].value) || 0;
+    });
+    const renda = num('renda');
+    $('totalG').textContent = brl(total);
+    const sobra = renda - total;
+    $('sobra').innerHTML = `Sobra do mês: <b class="${sobra>=0?'ok':'bad'}">${brl(sobra)}</b>`;
+    $('chartMes').innerHTML = svgBars([
+      {n:'Renda', v:renda, c:'#0b1a2e'},
+      {n:'Gastos', v:total, c:'#c0392b'},
+      {n:'Sobra', v:Math.abs(sobra), c: sobra>=0 ? '#1b7f3b' : '#b3261e'}
+    ]);
+    save();
+  }
+
+  function save(){
+    try{
+      const gastos = [...document.querySelectorAll('#gastos .row')].map(r => [r.children[0].value, r.children[1].value]);
+      localStorage.setItem('planejamento', JSON.stringify({
+        meta:$('meta').value, guardado:$('guardado').value, meses:$('meses').value,
+        renda:$('renda').value, gastos}));
+    }catch(e){}
+  }
+
+  function load(){
+    try{
+      const s = JSON.parse(localStorage.getItem('planejamento') || 'null');
+      if(!s) { gastoRow(); return; }
+      ['meta','guardado','meses','renda'].forEach(k => { if(s[k]!==undefined) $(k).value = s[k]; });
+      (s.gastos && s.gastos.length ? s.gastos : [['','']]).forEach(g => gastoRow(g[0], g[1]));
+    }catch(e){ gastoRow(); }
+  }
+
+  ['meta','guardado','meses','renda'].forEach(id => $(id).addEventListener('input', () => { metas(); mes(); }));
+  $('addGasto').addEventListener('click', () => gastoRow());
+  load(); metas(); mes();
+  const SKILLS = [
+    {k:'culinaria', n:'Sei cozinhar ou fazer doces', ideas:['Doces caseiros','Biscoitos e pães caseiros','Encomendas de confeitaria'], conferir:'Doces, pães e encomendas dependem de MEI e da licença sanitária da sua cidade.'},
+    {k:'salgados', n:'Sei fazer salgados e lanches', ideas:['Salgados e comida de rua'], conferir:'Venda na rua pode exigir permissão da prefeitura, além da licença sanitária.'},
+    {k:'digital', n:'Sei usar computador, editar vídeo ou criar artes', ideas:['Serviços digitais'], conferir:'Confira no Portal do Empreendedor se sua atividade pode ser MEI.'},
+    {k:'manual', n:'Faço trabalhos manuais (artesanato, bijuteria, velas)', ideas:['Artesanato'], conferir:'Verifique o código de atividade (CNAE) antes de se formalizar.'},
+    {k:'ensinar', n:'Sei explicar bem um assunto para outras pessoas', ideas:['Aulas e cursos'], conferir:'Veja no Portal do Empreendedor se sua área exige registro profissional.'},
+    {k:'limpeza', n:'Gosto de organizar e limpar casas ou escritórios', ideas:['Limpeza e organização'], conferir:'Serviço presencial exige agenda e transporte; confira o CNAE antes de se formalizar.'},
+    {k:'vendas', n:'Gosto de comprar e revender produtos', ideas:['Revenda de produtos','Venda de usados'], conferir:'Revenda tem margem menor; confira a origem dos produtos e as regras da categoria.'}
+  ];
+  function buildSkills(){
+    const box = $('skills');
+    box.innerHTML = SKILLS.map(sk => `<label style="display:flex;gap:10px;align-items:center;margin:8px 0;color:#1d2736;font-size:15px"><input type="checkbox" value="${sk.k}" style="width:auto"> ${sk.n}</label>`).join('');
+    box.querySelectorAll('input').forEach(i => i.addEventListener('change', skillsResult));
+  }
+  function skillsResult(){
+    const marcados = [...document.querySelectorAll('#skills input:checked')].map(i => i.value);
+    const sel = SKILLS.filter(sk => marcados.includes(sk.k));
+    if(!sel.length){ $('ideias').innerHTML = 'Marque pelo menos uma habilidade.'; return; }
+    $('ideias').innerHTML = sel.map(sk => `<p style="margin:8px 0"><b>${sk.ideas.join(', ')}</b><br>${sk.conferir}</p>`).join('');
+  }
+  buildSkills();
+
+</script>
+</body>
+</html>
